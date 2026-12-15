@@ -1,0 +1,69 @@
+/* CircleUp owner workspace: restrained black/charcoal, no glow effects. */
+#appScreen.admin-workspace-mode{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;max-width:none!important;padding:0!important;background:#090b0d!important}
+#appScreen.admin-workspace-mode .rightcol,#appScreen.admin-workspace-mode .main>.topbar{display:none!important}
+#appScreen.admin-workspace-mode .main{min-width:0!important;width:100%!important;padding:0!important;margin:0!important}
+#appScreen.admin-workspace-mode #viewContent{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.cu-admin-app{--cu-bg:#0b0d0f;--cu-panel:#111417;--cu-panel-2:#15191d;--cu-border:#272d32;--cu-text:#e7e9e9;--cu-muted:#929a9e;--cu-accent:#83aaa5;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 12px);width:100%;background:var(--cu-bg);color:var(--cu-text);font:inherit;border:1px solid #202529;border-radius:12px;overflow:hidden}
+.cu-admin-sidebar{display:flex;flex-direction:column;min-width:0;background:#0e1113;border-right:1px solid var(--cu-border);padding:22px 14px 16px}
+.cu-admin-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 23px;border-bottom:1px solid var(--cu-border)}
+.cu-admin-brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #526b68;border-radius:9px;color:#d9e3e1;font-weight:700;font-size:17px}
+.cu-admin-brand strong,.cu-admin-identity strong,.cu-admin-sidebar-foot strong{display:block;font-size:13px;letter-spacing:.02em}
+.cu-admin-brand small,.cu-admin-identity small,.cu-admin-sidebar-foot small{display:block;margin-top:3px;color:var(--cu-muted);font-size:10px;letter-spacing:.12em}
+.cu-admin-identity{display:flex;align-items:center;gap:10px;margin:18px 2px 25px;padding:12px 10px;background:#15191c;border:1px solid var(--cu-border);border-radius:9px}
+.cu-admin-identity small,.cu-admin-sidebar-foot small{letter-spacing:.02em;font-size:11px}
+.cu-admin-avatar{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#27302f;border:1px solid #465653;color:#dce7e4;font-weight:700}
+.cu-admin-nav-label{padding:0 10px 9px;color:#727b80;font-size:10px;font-weight:700;letter-spacing:.16em}
+.cu-admin-nav{display:grid;gap:4px}
+.cu-admin-nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:49px;padding:8px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aeb5b8;text-align:left;cursor:pointer;font:inherit;transition:background .15s,border-color .15s,color .15s}
+.cu-admin-nav-item:hover{background:#171c1f;color:#f1f3f3}
+.cu-admin-nav-item.is-active{background:#1a2222;border-color:#394744;color:#f0f4f3}
+.cu-admin-nav-number{display:grid;place-items:center;flex:0 0 27px;height:27px;border:1px solid #30383b;border-radius:7px;color:#8fa7a2;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.cu-admin-nav-item.is-active .cu-admin-nav-number{background:#293735;border-color:#52645f;color:#dce7e4}
+.cu-admin-nav-copy{min-width:0;flex:1}.cu-admin-nav-copy strong{display:block;font-size:12px;font-weight:600}.cu-admin-nav-copy small{display:block;margin-top:3px;color:#7d878b;font-size:9px;letter-spacing:.08em}
+.cu-admin-nav-chevron{color:#687277;font-size:18px}.cu-admin-sidebar-foot{display:flex;align-items:center;gap:9px;margin-top:auto;padding:15px 8px 0;border-top:1px solid var(--cu-border)}
+.cu-admin-status-dot{width:7px;height:7px;border-radius:50%;background:#779b91}
+.cu-admin-main{min-width:0;background:#0b0e10}.cu-admin-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:27px 32px 23px;border-bottom:1px solid var(--cu-border);background:#0e1113}
+.cu-admin-breadcrumb{color:#7f898d;font-size:9px;font-weight:700;letter-spacing:.16em}.cu-admin-breadcrumb span{padding:0 7px;color:#485156}.cu-admin-breadcrumb b{color:#a9b8b4}
+.cu-admin-header h1{margin:9px 0 4px;color:#f0f2f2;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.025em}.cu-admin-header p{margin:0;color:var(--cu-muted);font-size:12px;line-height:1.5}
+.cu-admin-header-actions{display:flex;align-items:center;gap:15px;flex-shrink:0}.cu-admin-session{color:#9ca6a8;font-size:9px;font-weight:700;letter-spacing:.12em;white-space:nowrap}.cu-admin-session i{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#779b91;vertical-align:1px}
+.cu-admin-refresh{padding:9px 12px;border:1px solid #3a4548;border-radius:7px;background:#171d20;color:#dce1e1;font:inherit;font-size:11px;font-weight:600;cursor:pointer}.cu-admin-refresh:hover{background:#20282a}.cu-admin-refresh:disabled{opacity:.6;cursor:wait}
+.cu-admin-content{padding:24px 30px 42px;min-width:0}.cu-admin-page[hidden]{display:none!important}.cu-admin-page{min-width:0}.cu-admin-page>.panel,.cu-admin-page>.admin-card,.cu-admin-page>details{margin:0 0 14px!important;border:1px solid #2a3034!important;border-radius:9px!important;background:#111518!important;box-shadow:none!important;color:var(--cu-text)}
+.cu-admin-page .admin-section-head h3,.cu-admin-page h3,.cu-admin-page h4{color:#e8eceb}.cu-admin-page .admin-meta,.cu-admin-page .muted{color:#9aa3a5}.cu-admin-page button{box-shadow:none!important;text-shadow:none!important}.cu-admin-page input,.cu-admin-page select,.cu-admin-page textarea{border-color:#333c40!important;background:#0c1012!important;color:#e6eaea!important;border-radius:7px!important}.cu-admin-page button:not(.secondary){border-radius:7px!important}
+.cu-admin-page button:focus-visible,.cu-admin-nav-item:focus-visible,.cu-admin-refresh:focus-visible{outline:2px solid #8ca9a3;outline-offset:2px}
+@media(max-width:900px){.cu-admin-app{grid-template-columns:205px minmax(0,1fr)}.cu-admin-header{padding:22px 20px}.cu-admin-content{padding:18px 20px 32px}.cu-admin-session{display:none}}
+@media(max-width:680px){#appScreen.admin-workspace-mode{display:block!important}.cu-admin-app{display:flex;flex-direction:column;min-height:100vh;border-radius:0}.cu-admin-sidebar{padding:12px;border-right:0;border-bottom:1px solid var(--cu-border)}.cu-admin-brand{padding:0 4px 10px}.cu-admin-identity,.cu-admin-nav-label,.cu-admin-sidebar-foot{display:none}.cu-admin-nav{display:flex;overflow-x:auto;gap:5px;padding-top:10px;scrollbar-width:thin}.cu-admin-nav-item{flex:0 0 auto;width:auto;min-height:37px;padding:6px 9px;gap:6px}.cu-admin-nav-number,.cu-admin-nav-copy small,.cu-admin-nav-chevron{display:none}.cu-admin-nav-copy strong{font-size:11px;white-space:nowrap}.cu-admin-header{align-items:flex-start;padding:17px 14px;gap:10px}.cu-admin-header h1{font-size:21px}.cu-admin-header p{max-width:38ch}.cu-admin-refresh{padding:8px;font-size:10px}.cu-admin-content{padding:14px 12px 26px}}
+
+/* On-demand workspace loading feedback */
+.cu-workspace-load-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--line, #30363d);
+  border-radius: 10px;
+  background: rgba(255,255,255,.035);
+  color: var(--text, #e7e9ec);
+  font-size: 13px;
+}
+.cu-workspace-load-status p { margin: 0; }
+.cu-workspace-load-status button { flex: 0 0 auto; }
+
+
+/* Documented account actions use a real form instead of browser prompt dialogs. */
+.cu-admin-action-dialog{width:min(540px,calc(100% - 28px));max-width:540px;max-height:calc(100% - 28px);padding:0;border:1px solid #3a4b52;border-radius:16px;background:#11191d;color:#edf3f4;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.cu-admin-action-dialog::backdrop{background:rgba(3,8,10,.76)}
+.cu-admin-action-form{display:flex;flex-direction:column;gap:10px;padding:24px}
+.cu-admin-action-form h2{margin:0;font-size:22px}
+.cu-admin-action-form p{margin:0;line-height:1.5}
+.cu-admin-action-form label{font-size:12px;font-weight:700;color:#c6d4d8;margin-top:5px}
+.cu-admin-action-form select,.cu-admin-action-form textarea{width:100%;box-sizing:border-box;border:1px solid #3a4b52;border-radius:9px;background:#0b1114;color:#edf3f4;padding:11px;font:inherit}
+.cu-admin-action-form textarea{resize:vertical;min-height:104px}
+.cu-admin-action-eyebrow{font-size:10px;letter-spacing:.14em;font-weight:800;color:#8eb7bd}
+.cu-admin-action-hint,.cu-admin-action-status{font-size:12px;color:#aab9bd}
+.cu-admin-action-status{min-height:18px;color:#e6c98d}
+.cu-admin-action-buttons{display:flex;justify-content:flex-end;gap:9px;margin-top:8px}
+.cu-admin-action-buttons button{min-height:38px;padding:8px 14px;border-radius:9px}
+@media(max-width:520px){.cu-admin-action-form{padding:18px}.cu-admin-action-buttons{flex-direction:column-reverse}.cu-admin-action-buttons button{width:100%}}

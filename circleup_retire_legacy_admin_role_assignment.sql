@@ -1,0 +1,5 @@
+-- The set-staff-role Edge Function action was retired in version 24.
+-- No database schema change is required for this retirement.
+-- The Owner now appoints all staff through circleup_staff_appoint and the
+-- circleup_staff_assignments hierarchy; no additional admin_roles rows should
+-- be created for Directors, Department Leaders, or Team Members.
