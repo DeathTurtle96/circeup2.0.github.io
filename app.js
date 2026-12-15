@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = 'https://swrjqjbqcsxmwnekbaxi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nX_XbiB7UqTDWDS4iZZEkw_YO3x6rVR';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -2012,7 +2013,7 @@ async function staffUpdateTask(id){
 let cuStaffChatTarget = null;
 let cuStaffMessengerOwnerMode = false;
 let cuStaffMessageLimit = 500;
-async function loadOlderStaffMessages(){cuStaffMessageLimit+=500;const panel=document.getElementById('cuStaffMessenger'),root=cuStaffMessengerOwnerMode?panel?.closest('.cu-command-pane'):document.getElementById('viewContent');if(!root)return;try{await renderStaffMessenger(root,null,cuStaffMessengerOwnerMode);const thread=document.getElementById('cuStaffMessageThread');if(thread)thread.scrollTop=0;}catch(error){console.error(error);const status=document.getElementById('cuStaffMessageStatus');if(status)status.textContent=error.message||'Could not load older messages.';}}
+async function loadOlderStaffMessages(){cuStaffMessageLimit+=500;const panel=document.getElementById('cuStaffMessenger'),root=cuStaffMessengerOwnerMode?panel?.closest('.cu-admin-page'):document.getElementById('viewContent');if(!root)return;try{await renderStaffMessenger(root,null,cuStaffMessengerOwnerMode);const thread=document.getElementById('cuStaffMessageThread');if(thread)thread.scrollTop=0;}catch(error){console.error(error);const status=document.getElementById('cuStaffMessageStatus');if(status)status.textContent=error.message||'Could not load older messages.';}}
 async function renderStaffMessenger(root,assignment,ownerMode=false){
  cuStaffMessengerOwnerMode=!!ownerMode;
  const {data:directory,error:directoryError}=await db.rpc('circleup_staff_get_directory');
@@ -2037,7 +2038,7 @@ async function renderStaffMessenger(root,assignment,ownerMode=false){
  root.insertAdjacentHTML('afterbegin',panel);
  const thread=document.getElementById('cuStaffMessageThread');if(thread)thread.scrollTop=thread.scrollHeight;
 }
-function refreshStaffMessenger(){if(cuStaffMessengerOwnerMode){const panel=document.getElementById('cuStaffMessenger');const root=panel?.closest('.cu-command-pane');if(!root){console.warn('Staff messenger is not mounted in an Owner workspace pane.');return;}renderStaffMessenger(root,null,true).catch(e=>{console.error(e);const status=document.getElementById('cuStaffMessageStatus');if(status)status.textContent=e.message||'Could not refresh staff messages.';});}else{renderStaffPortal().catch(e=>alert(e.message||'Could not refresh staff portal.'));}}
+function refreshStaffMessenger(){if(cuStaffMessengerOwnerMode){const panel=document.getElementById('cuStaffMessenger');const root=panel?.closest('.cu-admin-page');if(!root){console.warn('Staff messenger is not mounted in an Owner workspace pane.');return;}renderStaffMessenger(root,null,true).catch(e=>{console.error(e);const status=document.getElementById('cuStaffMessageStatus');if(status)status.textContent=e.message||'Could not refresh staff messages.';});}else{renderStaffPortal().catch(e=>alert(e.message||'Could not refresh staff portal.'));}}
 function openStaffChat(userId){cuStaffChatTarget=userId;refreshStaffMessenger();}
 async function sendStaffMessage(event,receiverId){
  event.preventDefault();const field=document.getElementById('cuStaffMessageBody'),status=document.getElementById('cuStaffMessageStatus');const body=field?.value?.trim()||'';
@@ -2046,7 +2047,7 @@ async function sendStaffMessage(event,receiverId){
   const {data,error}=await db.rpc('circleup_staff_send_message',{p_receiver_id:receiverId,p_body:body});
   if(error)throw error;if(!data?.success)throw new Error('The message was not confirmed as saved.');
   cuStaffChatTarget=receiverId;
-  if(cuStaffMessengerOwnerMode){const panel=document.getElementById('cuStaffMessenger');const root=panel?.closest('.cu-command-pane');if(!root)throw new Error('The staff messenger workspace is unavailable.');await renderStaffMessenger(root,null,true);}
+  if(cuStaffMessengerOwnerMode){const panel=document.getElementById('cuStaffMessenger');const root=panel?.closest('.cu-admin-page');if(!root)throw new Error('The staff messenger workspace is unavailable.');await renderStaffMessenger(root,null,true);}
   else await renderStaffPortal();
  }catch(error){console.error('Staff message send failed:',error);const liveStatus=document.getElementById('cuStaffMessageStatus');if(liveStatus)liveStatus.textContent='Message not sent: '+(error?.message||'Please try again.');}
 }
@@ -2091,7 +2092,7 @@ async function renderStaffDepartmentChats(root,assignment=null,ownerMode=false){
  const threadEl=document.getElementById('cuStaffDepartmentChatThread');if(threadEl)threadEl.scrollTop=threadEl.scrollHeight;
  if(!cuStaffGroupRealtime){cuStaffGroupRealtime=db.channel('circleup-staff-department-chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'circleup_staff_department_messages'},()=>{refreshStaffDepartmentChats();}).subscribe();}
 }
-function refreshStaffDepartmentChats(){const panel=document.getElementById('cuStaffDepartmentChats');const root=cuStaffGroupOwnerMode?panel?.closest('.cu-command-pane'):document.getElementById('viewContent');if(!root){console.warn('Department chat workspace is not mounted.');return Promise.resolve();}return renderStaffDepartmentChats(root,cuStaffGroupAssignment,cuStaffGroupOwnerMode).catch(e=>{console.error('Could not refresh department group chat:',e);const status=document.getElementById('cuStaffDepartmentChatStatus');if(status)status.textContent=e.message||'Could not refresh department messages.';});}
+function refreshStaffDepartmentChats(){const panel=document.getElementById('cuStaffDepartmentChats');const root=cuStaffGroupOwnerMode?panel?.closest('.cu-admin-page'):document.getElementById('viewContent');if(!root){console.warn('Department chat workspace is not mounted.');return Promise.resolve();}return renderStaffDepartmentChats(root,cuStaffGroupAssignment,cuStaffGroupOwnerMode).catch(e=>{console.error('Could not refresh department group chat:',e);const status=document.getElementById('cuStaffDepartmentChatStatus');if(status)status.textContent=e.message||'Could not refresh department messages.';});}
 function selectStaffDepartmentChat(department){
  const allowed=staffGroupDepartments(cuStaffGroupAssignment,cuStaffGroupOwnerMode||cuStaffGroupOwnerMode===true);
  if(!allowed.includes(department))return;
@@ -2368,46 +2369,74 @@ function adminSectionForNode(el){
  return 'overview';
 }
 function buildAdminTabs(root){
- if(!root||root.querySelector('.cu-command-center'))return;
- const original=[...root.children].filter(node=>node.nodeType===1);
- const panes={};
- const shell=document.createElement('div');shell.className='cu-command-center';
- const rail=document.createElement('aside');rail.className='cu-command-rail';
- rail.innerHTML=`<div class="cu-command-brand"><span class="cu-command-mark">C</span><span><b>CircleUp</b><small>ADMINISTRATION</small></span></div><div class="cu-command-identity"><span class="cu-command-avatar">O</span><span><b>Owner workspace</b><small>Protected controls</small></span><i aria-label="Admin tools"></i></div><div class="cu-command-nav-label">WORKSPACES</div>`;
- const nav=document.createElement('nav');nav.className='cu-command-nav';nav.setAttribute('aria-label','Administration workspaces');nav.setAttribute('role','tablist');
- ADMIN_TAB_IDS.forEach(id=>{
-  const selected=id===activeAdminTab;
-  const b=document.createElement('button');b.type='button';b.className='cu-command-nav-item'+(selected?' active':'');b.dataset.adminTab=id;b.id='cu-command-tab-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls','cu-command-pane-'+id);b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;
-  b.innerHTML=`<span class="cu-command-icon" aria-hidden="true">${ADMIN_TAB_META[id].icon}</span><span class="cu-command-nav-text"><b>${ADMIN_TAB_LABELS[id]}</b><small>${ADMIN_TAB_META[id].eyebrow}</small></span><span class="cu-command-arrow">›</span>`;nav.appendChild(b);
-  const pane=document.createElement('section');pane.className='cu-command-pane';pane.id='cu-command-pane-'+id;pane.dataset.adminPane=id;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',b.id);pane.hidden=true;panes[id]=pane;
- });
- rail.appendChild(nav);rail.insertAdjacentHTML('beforeend',`<div class="cu-command-rail-foot"><span class="cu-command-foot-dot"></span><span><b>Secure workspace</b><small>Server-checked actions</small></span></div>`);
- const work=document.createElement('div');work.className='cu-command-work';
- const head=document.createElement('header');head.className='cu-command-header';
- head.innerHTML=`<div class="cu-command-heading"><div class="cu-command-crumb">CIRCLEUP <span>/</span> ADMINISTRATION <span>/</span> <b id="cuCommandEyebrow">${ADMIN_TAB_META[activeAdminTab].eyebrow}</b></div><h1 id="cuCommandTitle">${ADMIN_TAB_LABELS[activeAdminTab]}</h1><p id="cuCommandDescription">${ADMIN_TAB_META[activeAdminTab].description}</p></div><div class="cu-command-header-actions"><span class="cu-command-session"><i></i> ADMIN SESSION</span><button type="button" class="cu-command-refresh" id="cuCommandRefresh"><span>↻</span> Refresh</button></div>`;
- const body=document.createElement('div');body.className='cu-command-body';
- ADMIN_TAB_IDS.forEach(id=>body.appendChild(panes[id]));work.append(head,body);shell.append(rail,work);root.replaceChildren(shell);
- original.forEach(node=>panes[adminSectionForNode(node)].appendChild(node));
- const activate=(id,focus=false)=>{
+ if(!root)return;
+ const existing=root.querySelector('.cu-admin-app');
+ if(existing)return;
+ const sourceNodes=[...root.children].filter(n=>n.nodeType===1);
+ const groups={overview:[],communications:[],people:[],moderation:[],security:[],rewards:[],seasonal:[],analytics:[]};
+ // Each existing admin feature block is assigned once to a workspace. Its original
+ // controls and action handlers remain attached to the same DOM nodes.
+ for(const node of sourceNodes){
+  const section=adminSectionForNode(node);
+  (groups[section]||groups.overview).push(node);
+ }
+ const shell=document.createElement('div');shell.className='cu-admin-app';
+ shell.innerHTML=`
+  <aside class="cu-admin-sidebar">
+   <div class="cu-admin-brand"><span class="cu-admin-logo">C</span><span><b>CircleUp</b><small>ADMINISTRATION</small></span></div>
+   <div class="cu-admin-profile"><span class="cu-admin-avatar">O</span><span><b>Owner workspace</b><small>Administrator access</small></span><i></i></div>
+   <div class="cu-admin-nav-label">WORKSPACE</div>
+   <nav class="cu-admin-nav" aria-label="Admin sections">
+    ${ADMIN_TAB_IDS.map(id=>`<button type="button" class="cu-admin-nav-btn" data-cu-route="${id}" aria-current="${id===activeAdminTab?'page':'false'}"><span class="cu-admin-nav-icon">${ADMIN_TAB_META[id].icon}</span><span><b>${ADMIN_TAB_LABELS[id]}</b><small>${ADMIN_TAB_META[id].eyebrow}</small></span><span class="cu-admin-chevron">›</span></button>`).join('')}
+   </nav>
+   <div class="cu-admin-sidebar-foot"><span class="cu-admin-live-dot"></span><span><b>Connected workspace</b><small>Supabase permission checks</small></span></div>
+  </aside>
+  <main class="cu-admin-main">
+   <header class="cu-admin-topbar"><div><div class="cu-admin-breadcrumb">CIRCLEUP <span>/</span> ADMIN <span>/</span> <b id="cuAdminCrumb"></b></div><h1 id="cuAdminTitle"></h1><p id="cuAdminDescription"></p></div><div class="cu-admin-top-actions"><span class="cu-admin-session"><i></i> SECURE SESSION</span><button type="button" id="cuAdminRefresh">Refresh data</button></div></header>
+   <div class="cu-admin-content" id="cuAdminContent"></div>
+  </main>`;
+ const content=shell.querySelector('#cuAdminContent');
+ for(const id of ADMIN_TAB_IDS){
+  const page=document.createElement('section');page.className='cu-admin-page';page.dataset.cuPage=id;page.hidden=true;
+  if(!groups[id].length){page.innerHTML='<div class="cu-admin-empty"><h2>Workspace ready</h2><p>There are no panels assigned to this section yet.</p></div>';}
+  else groups[id].forEach(node=>page.appendChild(node));
+  content.appendChild(page);
+ }
+ root.replaceChildren(shell);
+ const activate=id=>{
   if(!ADMIN_TAB_IDS.includes(id))return;
-  activeAdminTab=id;try{sessionStorage.setItem('cuOwnerAdminTab',id)}catch(_){}
-  ADMIN_TAB_IDS.forEach(key=>{const on=key===id;panes[key].hidden=!on;const b=nav.querySelector(`[data-admin-tab="${key}"]`);b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
-  head.querySelector('#cuCommandEyebrow').textContent=ADMIN_TAB_META[id].eyebrow;head.querySelector('#cuCommandTitle').textContent=ADMIN_TAB_LABELS[id];head.querySelector('#cuCommandDescription').textContent=ADMIN_TAB_META[id].description;
-  if(focus)nav.querySelector(`[data-admin-tab="${id}"]`)?.focus();
+  activeAdminTab=id;
+  try{sessionStorage.setItem('cuOwnerAdminTab',id)}catch(_){ }
+  shell.querySelectorAll('[data-cu-page]').forEach(page=>page.hidden=page.dataset.cuPage!==id);
+  shell.querySelectorAll('[data-cu-route]').forEach(button=>button.setAttribute('aria-current',button.dataset.cuRoute===id?'page':'false'));
+  shell.querySelector('#cuAdminCrumb').textContent=ADMIN_TAB_META[id].eyebrow;
+  shell.querySelector('#cuAdminTitle').textContent=ADMIN_TAB_LABELS[id];
+  shell.querySelector('#cuAdminDescription').textContent=ADMIN_TAB_META[id].description;
  };
- nav.addEventListener('click',e=>{const b=e.target.closest('[data-admin-tab]');if(!b)return;e.preventDefault();activate(b.dataset.adminTab)});
- nav.addEventListener('keydown',e=>{const keys=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(e.key))return;const buttons=[...nav.querySelectorAll('[data-admin-tab]')];const i=buttons.indexOf(document.activeElement);if(i<0)return;let n=i;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%buttons.length;if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i-1+buttons.length)%buttons.length;if(e.key==='Home')n=0;if(e.key==='End')n=buttons.length-1;e.preventDefault();activate(buttons[n].dataset.adminTab,true)});
- head.querySelector('#cuCommandRefresh').addEventListener('click',e=>{e.preventDefault();renderAdmin().catch(err=>console.error('Admin refresh failed',err))});
+ shell.querySelector('.cu-admin-nav').addEventListener('click',event=>{
+  const button=event.target.closest('[data-cu-route]');if(!button)return;
+  event.preventDefault();activate(button.dataset.cuRoute);
+ });
+ shell.querySelector('.cu-admin-nav').addEventListener('keydown',event=>{
+  const buttons=[...shell.querySelectorAll('[data-cu-route]')],current=buttons.indexOf(document.activeElement);
+  if(current<0)return;let next=current;
+  if(event.key==='ArrowDown'||event.key==='ArrowRight')next=(current+1)%buttons.length;
+  else if(event.key==='ArrowUp'||event.key==='ArrowLeft')next=(current-1+buttons.length)%buttons.length;
+  else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;
+  event.preventDefault();buttons[next].focus();activate(buttons[next].dataset.cuRoute);
+ });
+ shell.querySelector('#cuAdminRefresh').addEventListener('click',()=>renderAdmin().catch(error=>console.error('Admin refresh failed',error)));
  activate(activeAdminTab);
- root.dataset.commandCenterReady='true';
+ root.dataset.adminWorkspaceReady='true';
 }
+
 function installOwnerDashboardInteractionGuard(root){
  if(!root||root.dataset.ownerInteractionGuard==='true')return;
  root.dataset.ownerInteractionGuard='true';
  // Prevent accidental browser navigation while preserving each control's
  // inline handler, delegated listener, and normal event propagation.
  root.addEventListener('submit',event=>{
-  if(event.target instanceof HTMLFormElement&&event.target.closest('.cu-command-center'))event.preventDefault();
+  if(event.target instanceof HTMLFormElement&&event.target.closest('.cu-admin-app'))event.preventDefault();
  },true);
 }
 let adminRenderPromise=null,adminRenderPromiseSequence=null;
@@ -2540,7 +2569,7 @@ async function renderAdminImpl(viewSequence=viewRenderSequence){
  await adminLoadOfficialInbox();
  if(viewSequence!==viewRenderSequence||currentView!=='admin')return;
  // Inbox content is injected asynchronously; normalize its controls too.
- root.querySelectorAll('.cu-command-center button:not([type])').forEach(button=>{button.type='button'});
+ root.querySelectorAll('.cu-admin-app button:not([type])').forEach(button=>{button.type='button'});
 }
 async function uploadAchievementSymbol(file){
  if(!currentUser?.id)throw new Error('Sign in again before uploading an image.');
@@ -3054,3 +3083,4 @@ async function renderVault(){
 async function saveVaultTitle(){const code=$('vaultTitleSelect')?.value||null;const {error}=await db.from('circleup_member_loadout').upsert({user_id:currentUser.id,equipped_title_code:code},{onConflict:'user_id'});if(error){alert('Could not save title: '+error.message);return}await renderVault()}
 async function equipVaultTitle(code){const select=$('vaultTitleSelect');if(select){select.value=code;return saveVaultTitle()}const {error}=await db.from('circleup_member_loadout').upsert({user_id:currentUser.id,equipped_title_code:code},{onConflict:'user_id'});if(error){alert('Could not equip title: '+error.message);return}await renderVault()}
 async function toggleVaultBadge(code){const {data:rows,error:readError}=await db.from('circleup_member_equipped_badges').select('achievement_code').eq('user_id',currentUser.id);if(readError){alert(readError.message);return}const existing=(rows||[]).some(x=>x.achievement_code===code);if(existing){const {error}=await db.from('circleup_member_equipped_badges').delete().eq('user_id',currentUser.id).eq('achievement_code',code);if(error){alert('Could not unequip badge: '+error.message);return}}else{if((rows||[]).length>=3){alert('You can equip up to three badges. Unequip one first.');return}const {error}=await db.from('circleup_member_equipped_badges').insert({user_id:currentUser.id,achievement_code:code});if(error){alert('Could not equip badge: '+error.message);return}}await renderVault()}
+
