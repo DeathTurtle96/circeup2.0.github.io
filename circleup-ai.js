@@ -1,4 +1,4 @@
-/* CircleUp AI — full-page workspace with private per-account conversations. */
+/* A.E.G.I.S. — full-page workspace with private per-account conversations. */
 (() => {
   const MODEL_LABEL = 'GPT-OSS 20B · Groq';
   const STYLE_OPTIONS = [
@@ -23,7 +23,7 @@
   const activeConversation = () => state.conversations.find(c => c.id === state.currentId);
 
   async function loadWorkspace() {
-    if (!currentUser) throw new Error('Please sign in to use CircleUp AI.');
+    if (!currentUser) throw new Error('Please sign in to use A.E.G.I.S.');
     const [conversations, memories, preferences] = await Promise.all([
       db.from('circleup_ai_conversations').select('id,title,created_at,updated_at').eq('user_id', currentUser.id).order('updated_at', {ascending:false}).limit(100),
       db.from('circleup_ai_memories').select('id,memory_text,created_at').eq('user_id', currentUser.id).order('created_at', {ascending:false}).limit(50),
@@ -77,20 +77,20 @@
   }
 
   function renderMessages() {
-    if (!state.messages.length && !state.images.length && !state.busy) return `<div class="cuai-welcome"><div class="cuai-mark">C<span>✦</span></div><p class="cuai-eyebrow">YOUR CIRCLEUP ASSISTANT</p><h2>What can I help you with?</h2><p class="cuai-welcome-copy">Ask a question, work through an idea, or get help planning something. I'll explain when I'm unsure.</p><div class="cuai-suggestions">
+    if (!state.messages.length && !state.images.length && !state.busy) return `<div class="cuai-welcome"><div class="cuai-mark">C<span>✦</span></div><p class="cuai-eyebrow">A.E.G.I.S.</p><h2>What can I help you with?</h2><p class="cuai-welcome-copy">Ask a question, work through an idea, or get help planning something. I'll explain when I'm unsure.</p><div class="cuai-suggestions">
       <button data-ai-action="suggest" data-text="Help me brainstorm a new idea for CircleUp.">Brainstorm a CircleUp idea</button>
       <button data-ai-action="suggest" data-text="Explain a difficult topic in a simple way.">Explain something simply</button>
       <button data-ai-action="suggest" data-text="Help me make a plan for a project.">Plan a project</button>
     </div></div>`;
-    const rows = state.messages.map(m => `<article class="cuai-message ${m.role==='user'?'from-user':'from-ai'}"><div class="cuai-message-avatar">${m.role==='user'?'YOU':'C'}</div><div class="cuai-message-body"><div class="cuai-message-label">${m.role==='user'?'You':'CircleUp AI'} <span>${esc(shortDate(m.created_at))}</span></div><div class="cuai-message-text">${esc(m.content)}</div></div></article>`).join('');
+    const rows = state.messages.map(m => `<article class="cuai-message ${m.role==='user'?'from-user':'from-ai'}"><div class="cuai-message-avatar">${m.role==='user'?'YOU':'C'}</div><div class="cuai-message-body"><div class="cuai-message-label">${m.role==='user'?'You':'A.E.G.I.S.'} <span>${esc(shortDate(m.created_at))}</span></div><div class="cuai-message-text">${esc(m.content)}</div></div></article>`).join('');
     const imageCards = state.images.map(img => `<article class="cuai-generated-image"><div class="cuai-image-caption">Generated image <span>${esc(shortDate(img.created_at))}</span></div><img src="data:image/jpeg;base64,${img.image_base64}" alt="AI-generated image: ${esc(img.prompt)}" loading="lazy"><p>${esc(img.prompt)}</p><a href="data:image/jpeg;base64,${img.image_base64}" download="circleup-ai-image-${esc(img.id)}.jpg">Download image</a></article>`).join('');
-    return rows + imageCards + (state.busy ? `<article class="cuai-message from-ai"><div class="cuai-message-avatar">C</div><div class="cuai-message-body"><div class="cuai-message-label">CircleUp AI</div><div class="cuai-typing"><i></i><i></i><i></i><span>Thinking</span></div></div></article>` : '');
+    return rows + imageCards + (state.busy ? `<article class="cuai-message from-ai"><div class="cuai-message-avatar">C</div><div class="cuai-message-body"><div class="cuai-message-label">A.E.G.I.S.</div><div class="cuai-typing"><i></i><i></i><i></i><span>Thinking</span></div></div></article>` : '');
   }
 
   function renderMemoryModal() {
     return `<div class="cuai-modal-backdrop" data-ai-action="close-modal"><section class="cuai-modal" role="dialog" aria-modal="true" aria-labelledby="cuaiMemoryTitle" data-ai-modal="1">
-      <div class="cuai-modal-head"><div><p class="cuai-eyebrow">PERSONAL CONTEXT</p><h2 id="cuaiMemoryTitle">Saved memories</h2></div><button class="cuai-icon-button" data-ai-action="close-modal" aria-label="Close">×</button></div>
-      <p class="cuai-modal-copy">Only save details you want CircleUp AI to use in future chats. Memories are private to your account and are never added automatically.</p>
+      <div class="cuai-modal-head"><div><p class="cuai-eyebrow">PERSONAL CONTEXT</p><h2 id="cuaiMemoryTitle">A.E.G.I.S. Memory</h2></div><button class="cuai-icon-button" data-ai-action="close-modal" aria-label="Close">×</button></div>
+      <p class="cuai-modal-copy">Only save details you want A.E.G.I.S. to use in future chats. Memories are private to your account and are never added automatically.</p>
       <form id="cuaiMemoryForm" class="cuai-memory-form"><textarea id="cuaiMemoryInput" maxlength="700" rows="3" placeholder="Example: I prefer explanations with short steps."></textarea><div class="cuai-form-foot"><span>Up to 700 characters</span><button type="submit">Save memory</button></div></form>
       <div class="cuai-memory-list">${state.memories.length ? state.memories.map(m=>`<div class="cuai-memory-item"><p>${esc(m.memory_text)}</p><button data-ai-action="delete-memory" data-id="${esc(m.id)}" aria-label="Delete memory">Delete</button></div>`).join('') : '<div class="cuai-list-empty">No saved memories yet.</div>'}</div>
     </section></div>`;
@@ -102,20 +102,20 @@
     const conversation = activeConversation();
     root.innerHTML = `<section class="cuai-shell ${state.mobilePanelOpen?'panel-open':''}">
       <aside class="cuai-sidebar">
-        <div class="cuai-side-brand"><div class="cuai-brand-mark">C</div><div><strong>CircleUp AI</strong><span>Personal assistant</span></div><button class="cuai-icon-button cuai-mobile-close" data-ai-action="toggle-panel" aria-label="Close chat list">×</button></div>
+        <div class="cuai-side-brand"><div class="cuai-brand-mark">C</div><div><strong>A.E.G.I.S.</strong><span>Intelligent Ai assistant</span></div><button class="cuai-icon-button cuai-mobile-close" data-ai-action="toggle-panel" aria-label="Close chat list">×</button></div>
         <button class="cuai-new-chat" data-ai-action="new-chat"><span>＋</span> New chat</button>
-        <label class="cuai-search"><span>⌕</span><input id="cuaiSearch" type="search" placeholder="Search chats" value="${esc(state.search)}"></label>
-        <div class="cuai-history-heading">RECENT CHATS</div><div class="cuai-chat-list">${renderConversationList()}</div>
+        <label class="cuai-search"><span>⌕</span><input id="cuaiSearch" type="search" placeholder="Search converations" value="${esc(state.search)}"></label>
+        <div class="cuai-history-heading">RECENT CONVERSATIONS</div><div class="cuai-chat-list">${renderConversationList()}</div>
         <div class="cuai-side-bottom">
-          <button class="cuai-side-tool" data-ai-action="memories"><span>✧</span><span><strong>Saved memories</strong><small>${state.memories.length} saved</small></span><b>›</b></button>
-          <label class="cuai-style-setting"><span>Response style</span><select id="cuaiStyle">${STYLE_OPTIONS.map(([v,l])=>`<option value="${v}" ${state.preferences.response_style===v?'selected':''}>${l}</option>`).join('')}</select></label>
+          <button class="cuai-side-tool" data-ai-action="memories"><span>✧</span><span><strong>A.E.G.I.S. memories</strong><small>${state.memories.length} saved</small></span><b>›</b></button>
+          <label class="cuai-style-setting"><span>Personality</span><select id="cuaiStyle">${STYLE_OPTIONS.map(([v,l])=>`<option value="${v}" ${state.preferences.response_style===v?'selected':''}>${l}</option>`).join('')}</select></label>
           <label class="cuai-memory-toggle"><input id="cuaiMemoryEnabled" type="checkbox" ${state.preferences.memory_enabled!==false?'checked':''}><span>Use saved memories in chats</span></label>
           <button class="cuai-back" data-ai-action="back">← Back to CircleUp</button>
         </div>
       </aside>
       <div class="cuai-backdrop" data-ai-action="toggle-panel"></div>
       <main class="cuai-main">
-        <header class="cuai-header"><div class="cuai-header-left"><button class="cuai-icon-button cuai-mobile-menu" data-ai-action="toggle-panel" aria-label="Open chat list">☰</button><div><p class="cuai-eyebrow">CIRCLEUP / AI</p><h1>${esc(conversation?.title || 'New conversation')}</h1></div></div><div class="cuai-header-right"><span class="cuai-model-pill"><i></i>${state.mode==='image'?'FLUX.1 · Image AI':MODEL_LABEL}</span><button class="cuai-back-top" data-ai-action="back">Exit AI</button></div></header>
+        <header class="cuai-header"><div class="cuai-header-left"><button class="cuai-icon-button cuai-mobile-menu" data-ai-action="toggle-panel" aria-label="Open chat list">☰</button><div><p class="cuai-eyebrow">CIRCLEUP / A.E.G.I.S.</p><h1>${esc(conversation?.title || 'New conversation')}</h1></div></div><div class="cuai-header-right"><span class="cuai-model-pill"><i></i>${state.mode==='image'?'FLUX.1 · Image AI':MODEL_LABEL}</span><button class="cuai-back-top" data-ai-action="back">Exit A.E.G.I.S.</button></div></header>
         <div class="cuai-notice ${state.noticeError?'is-error':''}" id="cuaiNotice" ${state.notice?'':'hidden'}>${esc(state.notice)}</div>
         <div class="cuai-messages" id="cuaiMessages">${renderMessages()}</div>
         <div class="cuai-composer-wrap"><div class="cuai-mode-switch"><button type="button" data-ai-action="mode-chat" class="${state.mode==='chat'?'is-active':''}">Chat</button><button type="button" data-ai-action="mode-image" class="${state.mode==='image'?'is-active':''}">✦ Create image</button></div><form id="cuaiSendForm" class="cuai-composer"><textarea id="cuaiPrompt" rows="1" maxlength="${state.mode==='image'?2048:4000}" placeholder="${state.mode==='image'?'Describe the image you want to create…':'Message CircleUp AI…'}" ${state.busy?'disabled':''}></textarea><button type="submit" ${state.busy?'disabled':''} aria-label="${state.mode==='image'?'Generate image':'Send message'}">${state.busy?'…':state.mode==='image'?'✦':'↑'}</button></form><div class="cuai-disclaimer">${state.mode==='image'?'Images are generated with FLUX.1 and saved to your private CircleUp AI history.':'Chats are saved to your CircleUp account. Messages are sent to Groq to generate replies. Don’t include passwords or sensitive personal information.'}</div></div>
