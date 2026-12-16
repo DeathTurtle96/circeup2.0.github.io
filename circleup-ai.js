@@ -10,7 +10,7 @@
   ];
   const state = {
     conversations: [], currentId: null, messages: [], memories: [], preferences: { response_style: 'adaptive', memory_enabled: true },
-    busy: false, mobilePanelOpen: false, search: '', notice: '', noticeError: false, loadedUserId: null
+    busy: false, mobilePanelOpen: false, search: '', notice: '', noticeError: false, loadedUserId: null, mode: 'chat', images: []
   };
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -38,6 +38,13 @@
     state.loadedUserId = currentUser.id;
     if (!state.conversations.some(c => c.id === state.currentId)) state.currentId = state.conversations[0]?.id || null;
     state.messages = state.currentId ? await fetchMessages(state.currentId) : [];
+    state.images = state.currentId ? await fetchImages(state.currentId) : [];
+  }
+
+  async function fetchImages(conversationId) {
+    const {data,error}=await db.from('circleup_ai_generated_images').select('id,prompt,image_base64,created_at').eq('conversation_id',conversationId).eq('user_id',currentUser.id).order('created_at',{ascending:true}).limit(10);
+    if(error) throw error;
+    return data || [];
   }
 
   async function fetchMessages(conversationId) {
@@ -52,6 +59,7 @@
     state.conversations.unshift(data);
     state.currentId = data.id;
     state.messages = [];
+    state.images = [];
     state.notice = '';
     render();
     document.getElementById('cuaiPrompt')?.focus();
@@ -69,13 +77,14 @@
   }
 
   function renderMessages() {
-    if (!state.messages.length && !state.busy) return `<div class="cuai-welcome"><div class="cuai-mark">C<span>✦</span></div><p class="cuai-eyebrow">YOUR CIRCLEUP ASSISTANT</p><h2>What can I help you with?</h2><p class="cuai-welcome-copy">Ask a question, work through an idea, or get help planning something. I'll explain when I'm unsure.</p><div class="cuai-suggestions">
+    if (!state.messages.length && !state.images.length && !state.busy) return `<div class="cuai-welcome"><div class="cuai-mark">C<span>✦</span></div><p class="cuai-eyebrow">YOUR CIRCLEUP ASSISTANT</p><h2>What can I help you with?</h2><p class="cuai-welcome-copy">Ask a question, work through an idea, or get help planning something. I'll explain when I'm unsure.</p><div class="cuai-suggestions">
       <button data-ai-action="suggest" data-text="Help me brainstorm a new idea for CircleUp.">Brainstorm a CircleUp idea</button>
       <button data-ai-action="suggest" data-text="Explain a difficult topic in a simple way.">Explain something simply</button>
       <button data-ai-action="suggest" data-text="Help me make a plan for a project.">Plan a project</button>
     </div></div>`;
     const rows = state.messages.map(m => `<article class="cuai-message ${m.role==='user'?'from-user':'from-ai'}"><div class="cuai-message-avatar">${m.role==='user'?'YOU':'C'}</div><div class="cuai-message-body"><div class="cuai-message-label">${m.role==='user'?'You':'CircleUp AI'} <span>${esc(shortDate(m.created_at))}</span></div><div class="cuai-message-text">${esc(m.content)}</div></div></article>`).join('');
-    return rows + (state.busy ? `<article class="cuai-message from-ai"><div class="cuai-message-avatar">C</div><div class="cuai-message-body"><div class="cuai-message-label">CircleUp AI</div><div class="cuai-typing"><i></i><i></i><i></i><span>Thinking</span></div></div></article>` : '');
+    const imageCards = state.images.map(img => `<article class="cuai-generated-image"><div class="cuai-image-caption">Generated image <span>${esc(shortDate(img.created_at))}</span></div><img src="data:image/jpeg;base64,${img.image_base64}" alt="AI-generated image: ${esc(img.prompt)}" loading="lazy"><p>${esc(img.prompt)}</p><a href="data:image/jpeg;base64,${img.image_base64}" download="circleup-ai-image-${esc(img.id)}.jpg">Download image</a></article>`).join('');
+    return rows + imageCards + (state.busy ? `<article class="cuai-message from-ai"><div class="cuai-message-avatar">C</div><div class="cuai-message-body"><div class="cuai-message-label">CircleUp AI</div><div class="cuai-typing"><i></i><i></i><i></i><span>Thinking</span></div></div></article>` : '');
   }
 
   function renderMemoryModal() {
@@ -106,10 +115,10 @@
       </aside>
       <div class="cuai-backdrop" data-ai-action="toggle-panel"></div>
       <main class="cuai-main">
-        <header class="cuai-header"><div class="cuai-header-left"><button class="cuai-icon-button cuai-mobile-menu" data-ai-action="toggle-panel" aria-label="Open chat list">☰</button><div><p class="cuai-eyebrow">CIRCLEUP / AI</p><h1>${esc(conversation?.title || 'New conversation')}</h1></div></div><div class="cuai-header-right"><span class="cuai-model-pill"><i></i>${MODEL_LABEL}</span><button class="cuai-back-top" data-ai-action="back">Exit AI</button></div></header>
+        <header class="cuai-header"><div class="cuai-header-left"><button class="cuai-icon-button cuai-mobile-menu" data-ai-action="toggle-panel" aria-label="Open chat list">☰</button><div><p class="cuai-eyebrow">CIRCLEUP / AI</p><h1>${esc(conversation?.title || 'New conversation')}</h1></div></div><div class="cuai-header-right"><span class="cuai-model-pill"><i></i>${state.mode==='image'?'FLUX.1 · Image AI':MODEL_LABEL}</span><button class="cuai-back-top" data-ai-action="back">Exit AI</button></div></header>
         <div class="cuai-notice ${state.noticeError?'is-error':''}" id="cuaiNotice" ${state.notice?'':'hidden'}>${esc(state.notice)}</div>
         <div class="cuai-messages" id="cuaiMessages">${renderMessages()}</div>
-        <div class="cuai-composer-wrap"><form id="cuaiSendForm" class="cuai-composer"><textarea id="cuaiPrompt" rows="1" maxlength="4000" placeholder="Message CircleUp AI…" ${state.busy?'disabled':''}></textarea><button type="submit" ${state.busy?'disabled':''} aria-label="Send message">${state.busy?'…':'↑'}</button></form><div class="cuai-disclaimer">Chats are saved to your CircleUp account. Messages are sent to Groq to generate replies. Don't include passwords or sensitive personal information.</div></div>
+        <div class="cuai-composer-wrap"><div class="cuai-mode-switch"><button type="button" data-ai-action="mode-chat" class="${state.mode==='chat'?'is-active':''}">Chat</button><button type="button" data-ai-action="mode-image" class="${state.mode==='image'?'is-active':''}">✦ Create image</button></div><form id="cuaiSendForm" class="cuai-composer"><textarea id="cuaiPrompt" rows="1" maxlength="${state.mode==='image'?2048:4000}" placeholder="${state.mode==='image'?'Describe the image you want to create…':'Message CircleUp AI…'}" ${state.busy?'disabled':''}></textarea><button type="submit" ${state.busy?'disabled':''} aria-label="${state.mode==='image'?'Generate image':'Send message'}">${state.busy?'…':state.mode==='image'?'✦':'↑'}</button></form><div class="cuai-disclaimer">${state.mode==='image'?'Images are generated with FLUX.1 and saved to your private CircleUp AI history.':'Chats are saved to your CircleUp account. Messages are sent to Groq to generate replies. Don’t include passwords or sensitive personal information.'}</div></div>
       </main>
       ${root.querySelector('.cuai-modal-backdrop') || ''}
     </section>`;
@@ -138,9 +147,11 @@
       const id = button.dataset.id;
       try {
         if (action === 'back') { showView('home'); return; }
+        if (action === 'mode-chat') { state.mode='chat'; render(); return; }
+        if (action === 'mode-image') { state.mode='image'; render(); document.getElementById('cuaiPrompt')?.focus(); return; }
         if (action === 'toggle-panel') { state.mobilePanelOpen = !state.mobilePanelOpen; render(); return; }
         if (action === 'new-chat') { await createConversation(); state.mobilePanelOpen=false; return; }
-        if (action === 'select') { state.currentId=id; state.messages=await fetchMessages(id); state.notice=''; state.mobilePanelOpen=false; render(); return; }
+        if (action === 'select') { state.currentId=id; state.messages=await fetchMessages(id); state.images=await fetchImages(id); state.notice=''; state.mobilePanelOpen=false; render(); return; }
         if (action === 'suggest') { const prompt=document.getElementById('cuaiPrompt'); if(prompt){prompt.value=button.dataset.text||'';prompt.focus();} return; }
         if (action === 'rename') {
           const item=state.conversations.find(c=>c.id===id); if(!item)return;
@@ -153,7 +164,7 @@
           if(!window.confirm('Delete this chat and its messages? This cannot be undone.'))return;
           const {error}=await db.from('circleup_ai_conversations').delete().eq('id',id).eq('user_id',currentUser.id); if(error)throw error;
           state.conversations=state.conversations.filter(c=>c.id!==id);
-          if(state.currentId===id){state.currentId=state.conversations[0]?.id||null;state.messages=state.currentId?await fetchMessages(state.currentId):[];}
+          if(state.currentId===id){state.currentId=state.conversations[0]?.id||null;state.messages=state.currentId?await fetchMessages(state.currentId):[];state.images=state.currentId?await fetchImages(state.currentId):[];}
           render(); return;
         }
         if (action === 'memories') { state.modalOpen=true; render(); return; }
@@ -197,6 +208,7 @@
 
   async function sendMessage() {
     if(state.busy)return;
+    if(state.mode==='image') return generateImage();
     const input=document.getElementById('cuaiPrompt');
     const content=input?.value.trim();
     if(!content)return;
@@ -224,10 +236,36 @@
     } finally { state.busy=false; render(); }
   }
 
+  async function generateImage() {
+    if(state.busy)return;
+    const input=document.getElementById('cuaiPrompt');
+    const prompt=input?.value.trim();
+    if(!prompt)return;
+    if(prompt.length>2048)return setNotice('Image prompts must be 2,048 characters or fewer.',true);
+    state.notice='';
+    try {
+      if(!state.currentId) await createConversation();
+      const conversationId=state.currentId;
+      state.busy=true; render();
+      const {data,error}=await db.functions.invoke('circleup-ai-image',{body:{conversation_id:conversationId,prompt}});
+      if(error){let message=error.message||'CircleUp AI could not generate that image.';try{const details=await error.context?.json?.();message=details?.error||message;}catch{}throw new Error(message);}
+      if(data?.error)throw new Error(data.error);
+      if(!data?.image?.id)throw new Error('The image service returned no saved image.');
+      state.images=await fetchImages(conversationId);
+      const conv=state.conversations.find(c=>c.id===conversationId);
+      if(conv)conv.updated_at=new Date().toISOString();
+      state.conversations.sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+      state.notice='Image created and saved to this chat.';
+    } catch(error) {
+      state.notice=error.message||'Something went wrong while generating the image.';
+      state.noticeError=true;
+    } finally { state.busy=false; render(); }
+  }
+
   async function renderCircleUpAI() {
     const root=document.getElementById('viewContent');
     if(!root)return;
-    state.busy=false; state.mobilePanelOpen=false; state.modalOpen=false; state.search=''; state.notice='';
+    state.busy=false; state.mobilePanelOpen=false; state.modalOpen=false; state.search=''; state.notice=''; state.mode='chat';
     root.innerHTML='<section class="cuai-loading"><div class="cuai-mark">C</div><p>Opening CircleUp AI…</p></section>';
     try { await loadWorkspace(); render(); }
     catch(error) { root.innerHTML=`<section class="cuai-load-error"><h2>CircleUp AI could not load</h2><p>${esc(error.message||'Please try again.')}</p><button onclick="showView('home')">Back to CircleUp</button></section>`; }
