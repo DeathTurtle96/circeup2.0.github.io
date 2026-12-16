@@ -99,13 +99,20 @@
 @media(max-width:640px){.app.circleup-ai-mode{padding:0!important;}.cuai-shell{position:relative;display:block;height:100dvh;min-height:540px;}.cuai-sidebar{position:absolute;z-index:10;inset:0 auto 0 0;width:min(300px,86vw);height:100%;transform:translateX(-102%);transition:transform .2s ease;box-shadow:16px 0 40px rgba(0,0,0,.28);}.cuai-shell.panel-open .cuai-sidebar{transform:translateX(0);}.cuai-backdrop{display:none;position:absolute;z-index:9;inset:0;background:rgba(0,0,0,.55);}.cuai-shell.panel-open .cuai-backdrop{display:block;}.cuai-mobile-menu,.cuai-mobile-close{display:grid;}.cuai-header{min-height:66px;padding:10px 12px;}.cuai-header h1{max-width:42vw;font-size:14px;}.cuai-header-right{gap:6px;}.cuai-model-pill{padding:6px 8px;font-size:9px;}.cuai-back-top{padding:7px 8px;font-size:10px;}.cuai-messages{height:calc(100dvh - 180px);padding:22px 15px;}.cuai-composer-wrap{width:calc(100% - 20px);padding-bottom:10px;}.cuai-message{grid-template-columns:28px minmax(0,1fr);gap:9px;margin-bottom:20px;}.cuai-message-avatar{width:27px;height:27px;border-radius:8px;font-size:8px;}.cuai-welcome{padding:20px 5px;}.cuai-welcome h2{font-size:26px;}.cuai-welcome-copy{font-size:12px;}.cuai-suggestions{margin-top:20px;}}
 @media(max-width:390px){.cuai-model-pill{display:none;}.cuai-header h1{max-width:52vw;}.cuai-back-top{font-size:9px;}}
 
-
-/* CircleUp AI layout containment fix.
-   Isolate the AI workspace from the normal social-page grid and max-width. */
-.app.circleup-ai-mode {
+/* FINAL FIX: make the AI workspace itself occupy the browser viewport.
+   This deliberately escapes the normal three-column .app/.main layout. */
+html:has(#appScreen.circleup-ai-mode),
+body:has(#appScreen.circleup-ai-mode) {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#appScreen.circleup-ai-mode {
   position: fixed !important;
   inset: 0 !important;
-  z-index: 100 !important;
+  z-index: 9990 !important;
   display: block !important;
   width: 100vw !important;
   height: 100vh !important;
@@ -115,13 +122,14 @@
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
+  box-sizing: border-box !important;
 }
-.app.circleup-ai-mode > .sidebar,
-.app.circleup-ai-mode > .rightcol,
-.app.circleup-ai-mode > .main > .topbar {
+#appScreen.circleup-ai-mode > .sidebar,
+#appScreen.circleup-ai-mode > .rightcol,
+#appScreen.circleup-ai-mode > .main > .topbar {
   display: none !important;
 }
-.app.circleup-ai-mode > .main {
+#appScreen.circleup-ai-mode > .main {
   position: absolute !important;
   inset: 0 !important;
   display: block !important;
@@ -131,43 +139,110 @@
   max-width: none !important;
   margin: 0 !important;
   padding: 0 !important;
-  justify-self: stretch !important;
   overflow: hidden !important;
+  box-sizing: border-box !important;
 }
-.app.circleup-ai-mode > .main > #viewContent {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-.app.circleup-ai-mode .cuai-shell {
-  position: relative !important;
-  display: grid !important;
-  grid-template-columns: 264px minmax(0, 1fr) !important;
+#appScreen.circleup-ai-mode > .main > #viewContent {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
   width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
   max-width: none !important;
   margin: 0 !important;
+  padding: 0 !important;
   overflow: hidden !important;
+  box-sizing: border-box !important;
 }
-.app.circleup-ai-mode .cuai-sidebar,
-.app.circleup-ai-mode .cuai-main {
-  min-width: 0 !important;
-  min-height: 0 !important;
+#appScreen.circleup-ai-mode .cuai-shell {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  grid-template-columns: 264px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  width: 100% !important;
   height: 100% !important;
-}
-.app.circleup-ai-mode .cuai-main {
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
   overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#appScreen.circleup-ai-mode .cuai-sidebar {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 264px !important;
+  min-width: 264px !important;
+  max-width: 264px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  overflow: auto !important;
+  box-sizing: border-box !important;
+}
+#appScreen.circleup-ai-mode .cuai-main {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#appScreen.circleup-ai-mode .cuai-messages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-y: auto !important;
+}
+#appScreen.circleup-ai-mode .cuai-composer-wrap {
+  flex: 0 0 auto !important;
+}
+#appScreen.circleup-ai-mode .cuai-backdrop {
+  display: none !important;
 }
 @media (max-width: 640px) {
-  .app.circleup-ai-mode .cuai-shell {
+  #appScreen.circleup-ai-mode .cuai-shell {
     display: block !important;
-    grid-template-columns: minmax(0, 1fr) !important;
   }
-  .app.circleup-ai-mode .cuai-main {
+  #appScreen.circleup-ai-mode .cuai-sidebar {
+    position: absolute !important;
+    z-index: 10 !important;
+    inset: 0 auto 0 0 !important;
+    width: min(300px, 86vw) !important;
+    min-width: 0 !important;
+    max-width: 300px !important;
+    height: 100% !important;
+    transform: translateX(-102%) !important;
+  }
+  #appScreen.circleup-ai-mode .cuai-shell.panel-open .cuai-sidebar {
+    transform: translateX(0) !important;
+  }
+  #appScreen.circleup-ai-mode .cuai-main {
+    position: absolute !important;
+    inset: 0 !important;
     width: 100% !important;
+    height: 100% !important;
+  }
+  #appScreen.circleup-ai-mode .cuai-backdrop {
+    display: none;
+    position: absolute !important;
+    z-index: 9 !important;
+    inset: 0 !important;
+  }
+  #appScreen.circleup-ai-mode .cuai-shell.panel-open .cuai-backdrop {
+    display: block !important;
   }
 }
