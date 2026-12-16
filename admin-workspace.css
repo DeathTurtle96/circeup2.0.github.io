@@ -1,6 +1,6 @@
 /* CircleUp owner workspace: restrained black/charcoal, no glow effects. */
 #appScreen.admin-workspace-mode{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;max-width:none!important;padding:0!important;background:#090b0d!important}
-#appScreen.admin-workspace-mode .rightcol,#appScreen.admin-workspace-mode .main>.topbar{display:none!important}
+#appScreen.admin-workspace-mode .sidebar,#appScreen.admin-workspace-mode .rightcol,#appScreen.admin-workspace-mode .main>.topbar{display:none!important}
 #appScreen.admin-workspace-mode .main{min-width:0!important;width:100%!important;padding:0!important;margin:0!important}
 #appScreen.admin-workspace-mode #viewContent{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 .cu-admin-app{--cu-bg:#0b0d0f;--cu-panel:#111417;--cu-panel-2:#15191d;--cu-border:#272d32;--cu-text:#e7e9e9;--cu-muted:#929a9e;--cu-accent:#83aaa5;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 12px);width:100%;background:var(--cu-bg);color:var(--cu-text);font:inherit;border:1px solid #202529;border-radius:12px;overflow:hidden}
@@ -10,6 +10,7 @@
 .cu-admin-brand strong,.cu-admin-identity strong,.cu-admin-sidebar-foot strong{display:block;font-size:13px;letter-spacing:.02em}
 .cu-admin-brand small,.cu-admin-identity small,.cu-admin-sidebar-foot small{display:block;margin-top:3px;color:var(--cu-muted);font-size:10px;letter-spacing:.12em}
 .cu-admin-identity{display:flex;align-items:center;gap:10px;margin:18px 2px 25px;padding:12px 10px;background:#15191c;border:1px solid var(--cu-border);border-radius:9px}
+.cu-admin-exit{width:100%;margin-top:12px;padding:9px 10px;border:1px solid #30383b;border-radius:8px;background:#15191c;color:#c4cecb;text-align:left;font:inherit;font-size:11px;font-weight:600;cursor:pointer}.cu-admin-exit:hover{background:#1d2527;color:#f0f4f3}
 .cu-admin-identity small,.cu-admin-sidebar-foot small{letter-spacing:.02em;font-size:11px}
 .cu-admin-avatar{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#27302f;border:1px solid #465653;color:#dce7e4;font-weight:700}
 .cu-admin-nav-label{padding:0 10px 9px;color:#727b80;font-size:10px;font-weight:700;letter-spacing:.16em}
