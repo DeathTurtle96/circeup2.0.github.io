@@ -53,6 +53,7 @@
     shell.innerHTML = `
       <aside class="cu-admin-sidebar">
         <div class="cu-admin-brand"><span class="cu-admin-brand-mark">C</span><span><strong>CircleUp</strong><small>ADMIN WORKSPACE</small></span></div>
+        <button type="button" class="cu-admin-exit" data-admin-exit>← Back to CircleUp</button>
         <div class="cu-admin-identity"><span class="cu-admin-avatar">O</span><span><strong>Owner workspace</strong><small>Administrative access</small></span></div>
         <div class="cu-admin-nav-label">WORKSPACES</div>
         <nav class="cu-admin-nav" aria-label="Owner workspaces" role="tablist">
@@ -80,6 +81,9 @@
       try { section = typeof window.adminSectionForNode === 'function' ? window.adminSectionForNode(node) : 'overview'; } catch (_) {}
       if (!pages[section]) section = 'overview';
       pages[section].appendChild(node);
+    });
+    shell.querySelector('[data-admin-exit]').addEventListener('click', () => {
+      if (typeof window.showView === 'function') window.showView('home');
     });
     const nav = shell.querySelector('.cu-admin-nav');
     nav.addEventListener('click', event => {
