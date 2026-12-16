@@ -118,7 +118,7 @@
         <header class="cuai-header"><div class="cuai-header-left"><button class="cuai-icon-button cuai-mobile-menu" data-ai-action="toggle-panel" aria-label="Open chat list">☰</button><div><p class="cuai-eyebrow">CIRCLEUP / A.E.G.I.S.</p><h1>${esc(conversation?.title || 'New conversation')}</h1></div></div><div class="cuai-header-right"><span class="cuai-model-pill"><i></i>${state.mode==='image'?'FLUX.1 · Image AI':MODEL_LABEL}</span><button class="cuai-back-top" data-ai-action="back">Exit A.E.G.I.S.</button></div></header>
         <div class="cuai-notice ${state.noticeError?'is-error':''}" id="cuaiNotice" ${state.notice?'':'hidden'}>${esc(state.notice)}</div>
         <div class="cuai-messages" id="cuaiMessages">${renderMessages()}</div>
-        <div class="cuai-composer-wrap"><div class="cuai-mode-switch"><button type="button" data-ai-action="mode-chat" class="${state.mode==='chat'?'is-active':''}">Chat</button><button type="button" data-ai-action="mode-image" class="${state.mode==='image'?'is-active':''}">✦ Create image</button></div><form id="cuaiSendForm" class="cuai-composer"><textarea id="cuaiPrompt" rows="1" maxlength="${state.mode==='image'?2048:4000}" placeholder="${state.mode==='image'?'Describe the image you want to create…':'Message CircleUp AI…'}" ${state.busy?'disabled':''}></textarea><button type="submit" ${state.busy?'disabled':''} aria-label="${state.mode==='image'?'Generate image':'Send message'}">${state.busy?'…':state.mode==='image'?'✦':'↑'}</button></form><div class="cuai-disclaimer">${state.mode==='image'?'Images are generated with FLUX.1 and saved to your private CircleUp AI history.':'Chats are saved to your CircleUp account. Messages are sent to Groq to generate replies. Don’t include passwords or sensitive personal information.'}</div></div>
+        <div class="cuai-composer-wrap"><div class="cuai-mode-switch"><button type="button" data-ai-action="mode-chat" class="${state.mode==='chat'?'is-active':''}">Chat</button><button type="button" data-ai-action="mode-image" class="${state.mode==='image'?'is-active':''}">✦ Create image</button></div><form id="cuaiSendForm" class="cuai-composer"><textarea id="cuaiPrompt" rows="1" maxlength="${state.mode==='image'?2048:4000}" placeholder="${state.mode==='image'?'Describe the image you want to create…':'Message A.E.G.I.S…'}" ${state.busy?'disabled':''}></textarea><button type="submit" ${state.busy?'disabled':''} aria-label="${state.mode==='image'?'Generate image':'Send message'}">${state.busy?'…':state.mode==='image'?'✦':'↑'}</button></form><div class="cuai-disclaimer">${state.mode==='image'?'Images are generated with FLUX.1 and saved to your private CircleUp AI history.':'Chats are saved to your CircleUp account. Messages are sent to Groq to generate replies. Don’t include passwords or sensitive personal information.'}</div></div>
       </main>
       ${root.querySelector('.cuai-modal-backdrop') || ''}
     </section>`;
@@ -220,7 +220,7 @@
       const optimistic={id:'local-'+Date.now(),role:'user',content,created_at:new Date().toISOString()};
       state.messages.push(optimistic); state.busy=true; render();
       const {data,error}=await db.functions.invoke('circleup-ai',{body:{conversation_id:conversationId,message:content}});
-      if(error){let message=error.message||'CircleUp AI could not respond.';try{const details=await error.context?.json?.();message=details?.error||message;}catch{}throw new Error(message);}
+      if(error){let message=error.message||'A.E.G.I.S. could not respond.';try{const details=await error.context?.json?.();message=details?.error||message;}catch{}throw new Error(message);}
       if(data?.error)throw new Error(data.error);
       if(!data?.message?.content)throw new Error('The AI service returned an empty response. Please try again.');
       state.messages=await fetchMessages(conversationId);
@@ -248,7 +248,7 @@
       const conversationId=state.currentId;
       state.busy=true; render();
       const {data,error}=await db.functions.invoke('circleup-ai-image',{body:{conversation_id:conversationId,prompt}});
-      if(error){let message=error.message||'CircleUp AI could not generate that image.';try{const details=await error.context?.json?.();message=details?.error||message;}catch{}throw new Error(message);}
+      if(error){let message=error.message||'A.E.G.I.S. could not generate that image.';try{const details=await error.context?.json?.();message=details?.error||message;}catch{}throw new Error(message);}
       if(data?.error)throw new Error(data.error);
       if(!data?.image?.id)throw new Error('The image service returned no saved image.');
       state.images=await fetchImages(conversationId);
@@ -266,9 +266,9 @@
     const root=document.getElementById('viewContent');
     if(!root)return;
     state.busy=false; state.mobilePanelOpen=false; state.modalOpen=false; state.search=''; state.notice=''; state.mode='chat';
-    root.innerHTML='<section class="cuai-loading"><div class="cuai-mark">C</div><p>Opening CircleUp AI…</p></section>';
+    root.innerHTML='<section class="cuai-loading"><div class="cuai-mark">C</div><p>Opening A.E.G.I.S…</p></section>';
     try { await loadWorkspace(); render(); }
-    catch(error) { root.innerHTML=`<section class="cuai-load-error"><h2>CircleUp AI could not load</h2><p>${esc(error.message||'Please try again.')}</p><button onclick="showView('home')">Back to CircleUp</button></section>`; }
+    catch(error) { root.innerHTML=`<section class="cuai-load-error"><h2>A.E.G.I.S. could not load</h2><p>${esc(error.message||'Please try again.')}</p><button onclick="showView('home')">Back to CircleUp</button></section>`; }
   }
 
   window.CircleUpAI = { render: renderCircleUpAI };
