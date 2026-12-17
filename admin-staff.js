@@ -1,3 +1,8 @@
+
+Mason Irwin <masoirwi32@ncs.charter.k12.de.us>
+3:58 PM (5 minutes ago)
+to me
+
 /* CircleUp Staff Operations module.
    Loaded after app.js; uses the shared authenticated app client and helpers.
    Database authorization remains enforced by existing RLS/RPC/Edge Functions.
@@ -341,6 +346,9 @@ async function renderStaffPortal(){
    if(assignment.position==='director'&&assignment.department==='operations'){
      await renderModerationDepartmentWorkspace(true);
    }
+ }
+ if(assignment.department==='content_events'||(assignment.department==='community'&&assignment.position==='director')){
+   root.insertAdjacentHTML('beforeend',await renderContentEventsPublishingControls());
  }
  await renderStaffMessenger(root,assignment);
  await renderStaffDepartmentChats(root,assignment,false);
