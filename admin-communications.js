@@ -1,4 +1,3 @@
-
 /* CircleUp admin-communications module.
  * Classic script by design: functions share the existing authenticated app globals.
  * Authorization remains enforced by Supabase RLS/RPCs/Edge Functions.
@@ -63,7 +62,7 @@ async function adminLoadOfficialInbox(showDismissed=false){
  const dismissed=officialInboxDismissed();
  const rows=[...grouped.values()].map(g=>{g.messages.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));g.latest=g.messages[g.messages.length-1];g.latestIncoming=[...g.messages].reverse().find(m=>m.sender_id!==official.id);g.latestIncomingAt=g.latestIncoming?.created_at||g.latest?.created_at||'';g.person=memberMap.get(g.personId);g.primaryConversation=(g.conversationIds||[]).sort((a,b)=>new Date(convById.get(b)?.created_at||0)-new Date(convById.get(a)?.created_at||0))[0];g.isDismissed=!!dismissed[g.personId]&&(!g.latestIncomingAt||new Date(g.latestIncomingAt)<=new Date(dismissed[g.personId]));return g}).sort((a,b)=>new Date(b.latest?.created_at||0)-new Date(a.latest?.created_at||0));
  const visible=rows.filter(g=>showDismissed||!g.isDismissed);
- host.innerHTML=`<div class="admin-actions" style="margin-bottom:10px"><button class="secondary small" onclick="adminLoadOfficialInbox(false)">Active inbox (${rows.filter(g=>!g.isDismissed).length})</button><button class="secondary small" onclick="adminLoadOfficialInbox(true)">Show dismissed (${rows.filter(g=>g.isDismissed).length})</button></div>${visible.map(g=>{const person=g.person;return `<article class="admin-card" style="margin:8px 0"><div class="compose-foot"><strong>${escapeHTML(person?.display_name||'CircleUp member')} <span class="muted">@${escapeHTML(person?.username||'member')}</span></strong><span class="muted tiny">${g.latest?timeAgo(g.latest.created_at):'No messages'}</span></div><p class="admin-meta" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(g.latest?.body||'No messages yet')}</p><div class="admin-meta">${g.messages.length} message${g.messages.length===1?'':'s'} · ${g.conversationIds.length} conversation${g.conversationIds.length===1?'':'s'}${g.isDismissed?' · Dismissed':''}</div><div class="admin-actions"><button class="small" onclick='adminOpenOfficialThread(${JSON.stringify(g.primaryConversation)},${JSON.stringify(g.conversationIds)})'>Open conversation</button>${g.isDismissed?`<button class="secondary small" onclick="officialInboxClearDismissed('${g.personId}');adminLoadOfficialInbox(true)">Restore</button>`:`<button class="secondary small" onclick="officialInboxSetDismissed('${g.personId}','${escapeHTML(g.latestIncomingAt)}');adminLoadOfficialInbox(false)">Dismiss</button>`}</div></article>`}).join('')||`<div class="muted tiny">${showDismissed?'No dismissed conversations.':'No active messages. New messages from members will appear here.'}</div>`}`;
+ host.innerHTML=`<div class="admin-actions" style="margin-bottom:10px"><button class="secondary small" onclick="adminLoadOfficialInbox(false)">Active inbox (${rows.filter(g=>!g.isDismissed).length})</button><button class="secondary small" onclick="adminLoadOfficialInbox(true)">Show dismissed (${rows.filter(g=>g.isDismissed).length})</button></div>${visible.map(g=>{const person=g.person;const idsJSON=JSON.stringify(g.conversationIds);return `<article class="admin-card" style="margin:8px 0"><div class="compose-foot"><strong>${escapeHTML(person?.display_name||'CircleUp member')} <span class="muted">@${escapeHTML(person?.username||'member')}</span></strong><span class="muted tiny">${g.latest?timeAgo(g.latest.created_at):'No messages'}</span></div><p class="admin-meta" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(g.latest?.body||'No messages yet')}</p><div class="admin-meta">${g.messages.length} message${g.messages.length===1?'':'s'} · ${g.conversationIds.length} conversation${g.conversationIds.length===1?'':'s'}${g.isDismissed?' · Dismissed':''}</div><div class="admin-actions"><button class="small" onclick='adminOpenOfficialThread(${JSON.stringify(g.primaryConversation)},${JSON.stringify(g.conversationIds)})'>Open conversation</button>${g.isDismissed?`<button class="secondary small" onclick="officialInboxClearDismissed('${g.personId}');adminLoadOfficialInbox(true)">Restore</button>`:`<button class="secondary small" onclick="officialInboxSetDismissed('${g.personId}','${escapeHTML(g.latestIncomingAt)}');adminLoadOfficialInbox(false)">Dismiss</button>`}</div></article>`}).join('')||`<div class="muted tiny">${showDismissed?'No dismissed conversations.':'No active messages. New messages from members will appear here.'}</div>`}`;
 }
 
 async function adminOpenOfficialThread(conversationId,conversationIds=[]){
@@ -94,7 +93,8 @@ async function adminPublishOfficialPost(){
  finally{button.disabled=false;button.textContent='Publish as CircleUp Administration';}
 }
 
-function renderContentEventsPublishingControls(){
+
+async function renderContentEventsPublishingControls(){
  return `<section class="panel" style="margin:16px 0;border-color:rgba(39,190,218,.45)">
   <div class="admin-section-head"><h3>Official CircleUp announcements</h3><span>Content &amp; Events publishing</span></div>
   <p class="admin-meta">Publish approved announcements as CircleUp Administration (@circleupo). Your personal account will not be shown as the author.</p>
@@ -102,5 +102,6 @@ function renderContentEventsPublishingControls(){
   <div class="admin-actions" style="margin-top:10px"><button id="officialPostSubmit" onclick="adminPublishOfficialPost()">Publish as CircleUp Administration</button></div>
   <div id="officialPostNotice" class="admin-meta" role="status" aria-live="polite" style="margin-top:8px"></div>
  </section>
- ${renderHolidayAdminControl()}`;
+ ${renderHolidayAdminControl()}
+ ${typeof renderContentEventsRewardControls==='function'?await renderContentEventsRewardControls():''}`;
 }
