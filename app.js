@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = 'https://swrjqjbqcsxmwnekbaxi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nX_XbiB7UqTDWDS4iZZEkw_YO3x6rVR';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1304,8 +1303,14 @@ function gameEscape(s){return escapeHTML(s)}
 async function renderGames(){
  const root=$('viewContent');
  root.innerHTML='<section class="panel empty">Loading the Games Arcade…</section>';
- const {data:role}=await db.from('admin_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+ const [{data:role,error:roleError},{data:staffAssignments,error:staffError}]=await Promise.all([
+  db.from('admin_roles').select('role').eq('user_id',currentUser.id).maybeSingle(),
+  db.from('circleup_staff_assignments').select('department,position').eq('user_id',currentUser.id).eq('active',true)
+ ]);
+ if(roleError)throw roleError;
+ if(staffError)throw staffError;
  const isAdmin=role?.role==='admin';
+ const canManageEvents=isAdmin||(staffAssignments||[]).some(a=>a.department==='content_events'||(a.department==='community'&&a.position==='director'));
  const [{data:games,error},{data:controlRows,error:controlError}]=await Promise.all([
   db.from('circleup_games').select('id,title,description,storage_path,user_id,status,created_at,is_enabled').order('created_at',{ascending:false}).limit(100),
   db.from('circleup_game_controls').select('game_code,is_enabled')
@@ -1318,7 +1323,7 @@ async function renderGames(){
  const mine=(games||[]).filter(g=>g.user_id===currentUser.id&&g.status!=='approved');
  const pending=isAdmin?(games||[]).filter(g=>g.status==='pending'):[];
  let adminProfiles=[];
- if(isAdmin){const {data,error:profileError}=await db.from('profiles').select('id,username,display_name').order('username').limit(250);if(profileError)throw profileError;adminProfiles=data||[]}
+ if(canManageEvents){const {data,error:profileError}=await db.from('profiles').select('id,username,display_name').order('username').limit(250);if(profileError)throw profileError;adminProfiles=data||[]}
  const builtinControls=[['number_guess','Number Guess'],['quick_math','Quick Math'],['christmas_trivia_2026','Christmas Trivia'],['christmas_mystery_2026','Christmas Mystery'],['christmas_movie_guess_2026','Guess the Christmas Movie']];
  const resetTargets=`<option value="">Everyone (reset all attempts)</option>${adminProfiles.map(u=>`<option value="${u.id}">${gameEscape(u.display_name||u.username)} (@${gameEscape(u.username)})</option>`).join('')}`;
  root.innerHTML=`
@@ -1329,10 +1334,10 @@ async function renderGames(){
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="cuGamePreviewBtn" class="secondary" type="button" onclick="previewCommunityGame()">Preview game</button><button id="cuGameSubmitBtn" type="button" onclick="submitCommunityGame()">Submit for approval</button></div><div id="cuGameNotice"></div><div id="cuGamePreview" class="game-frame-wrap hidden" style="margin-top:14px"></div>
  </section>
  ${mine.length?`<section class="panel"><h3>Your submissions</h3>${mine.map(g=>`<div class="game-review"><div><strong>${gameEscape(g.title)}</strong><div class="game-small">${gameEscape(g.description||'No description')} · ${g.status==='pending'?'Awaiting review':'Not approved'}</div></div><span class="game-pill">${gameEscape(g.status.toUpperCase())}</span></div>`).join('')}</section>`:''}
- ${isAdmin?`<section class="panel"><h3>Game review queue <span class="game-pill">${pending.length} pending</span></h3>${pending.length?pending.map(g=>`<div class="game-review"><div><strong>${gameEscape(g.title)}</strong><div class="game-small">${gameEscape(g.description||'No description')} · Submitted ${new Date(g.created_at).toLocaleDateString()}</div></div><div style="display:flex;gap:8px"><button onclick="reviewCommunityGame('${g.id}','approved')">Approve</button><button class="danger" onclick="reviewCommunityGame('${g.id}','rejected')">Reject</button></div></div>`).join(''):'<p class="muted">No games are waiting for review.</p>'}</section>
- <details class="panel cu-game-controls-dropdown"><summary><strong>Admin Game Controls</strong><span class="muted tiny">Manage game access and reset attempts</span></summary><div class="cu-game-controls-content"><p class="muted tiny">Turn games on or off for everyone. Reset saved one-attempt games for everyone or one selected member.</p>
+ ${isAdmin?`<section class="panel"><h3>Game review queue <span class="game-pill">${pending.length} pending</span></h3>${pending.length?pending.map(g=>`<div class="game-review"><div><strong>${gameEscape(g.title)}</strong><div class="game-small">${gameEscape(g.description||'No description')} · Submitted ${new Date(g.created_at).toLocaleDateString()}</div></div><div style="display:flex;gap:8px"><button onclick="reviewCommunityGame('${g.id}','approved')">Approve</button><button class="danger" onclick="reviewCommunityGame('${g.id}','rejected')">Reject</button></div></div>`).join(''):'<p class="muted">No games are waiting for review.</p>'}</section>`:''}
+ ${canManageEvents?`<details class="panel cu-game-controls-dropdown"><summary><strong>${isAdmin?'Admin Game Controls':'Content & Events — Game Controls'}</strong><span class="muted tiny">Manage event games and reset attempts</span></summary><div class="cu-game-controls-content"><p class="muted tiny">Turn built-in games on or off for everyone. Reset saved one-attempt seasonal games for everyone or one selected member.</p>
  <div class="games-grid">${builtinControls.map(([code,label])=>`<article class="game-card"><strong>${gameEscape(label)}</strong><p class="game-small">${enabled(code)?'Visible to members':'Currently hidden from members'}</p><button class="${enabled(code)?'danger':'secondary'}" onclick="setCircleUpGameEnabled('${code}',${!enabled(code)})">Turn ${enabled(code)?'OFF':'ON'}</button>${['christmas_trivia_2026','christmas_mystery_2026','christmas_movie_guess_2026'].includes(code)?`<div class="field" style="margin-top:10px"><label>Reset attempts for</label><select id="resetTarget_${code}">${resetTargets}</select></div><button class="secondary" onclick="resetCircleUpGameAttempts('${code}')">Reset tries</button>`:''}</article>`).join('')}
- ${(games||[]).filter(g=>g.status==='approved').map(g=>`<article class="game-card"><strong>${gameEscape(g.title)}</strong><p class="game-small">Community game · ${g.is_enabled===false?'Off':'On'}</p><button class="${g.is_enabled===false?'secondary':'danger'}" onclick="setCircleUpGameEnabled('community:${g.id}',${g.is_enabled===false})">Turn ${g.is_enabled===false?'ON':'OFF'}</button></article>`).join('')}
+ ${isAdmin?(games||[]).filter(g=>g.status==='approved').map(g=>`<article class="game-card"><strong>${gameEscape(g.title)}</strong><p class="game-small">Community game · ${g.is_enabled===false?'Off':'On'}</p><button class="${g.is_enabled===false?'secondary':'danger'}" onclick="setCircleUpGameEnabled('community:${g.id}',${g.is_enabled===false})">Turn ${g.is_enabled===false?'ON':'OFF'}</button></article>`).join(''):''}
  </div><div id="cuGameAdminNotice" class="game-small" aria-live="polite"></div></div></details>`:''}
  <section><h3>Community games</h3><div id="cuApprovedGames" class="games-grid">${approved.length?approved.map(g=>`<article class="game-card"><span class="game-pill">HTML5 GAME</span><h3>${gameEscape(g.title)}</h3><p>${gameEscape(g.description||'Community-made game')}</p><div class="game-actions"><button onclick="playCommunityGame('${g.id}')">Play game</button>${g.user_id===currentUser.id||isAdmin?`<button class="secondary" onclick="removeCommunityGame('${g.id}')">Remove</button>`:''}</div></article>`).join(''):'<div class="panel empty">No approved community games yet. Submit the first one!</div>'}</div></section>
  <section class="panel"><h3>Built-in games</h3><p class="muted tiny">These small games are built directly into CircleUp and need no uploads.</p><div class="games-grid">
