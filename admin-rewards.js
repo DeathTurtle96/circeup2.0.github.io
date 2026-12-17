@@ -202,3 +202,45 @@ async function adminRevokeExclusiveBadge(){
  const {error}=await db.from('circleup_member_achievements').delete().eq('user_id',userId).eq('achievement_code',code);
  if(error){alert('Could not revoke award: '+error.message);return}alert((item.is_title?'Title':'Badge')+' revoked.');await adminRefreshBestowStatus();
 }
+
+/* Content & Events reward controls. These are separate from Owner-only bulk gifts. */
+async function renderContentEventsRewardControls(){
+ const {data:members,error}=await db.from('profiles').select('id,display_name,username').neq('username','circleupo').order('display_name',{ascending:true}).limit(1000);
+ if(error)throw new Error('Could not load members for event rewards: '+error.message);
+ const options=(members||[]).map(member=>`<option value="${escapeHTML(member.id)}">${escapeHTML(member.display_name||member.username||'CircleUp member')} (@${escapeHTML(member.username||'member')})</option>`).join('');
+ return `<section class="panel" id="cuContentEventRewards" style="margin:16px 0;border-color:rgba(70,205,220,.38)">
+  <div class="admin-section-head"><h3>Event reward controls</h3><span>Content &amp; Events</span></div>
+  <p class="admin-meta">Award Snowflakes, Easter eggs, or Halloween candy to a member after an event. Each reward is recorded in the adjustment history. These controls only add rewards; they cannot remove member balances or issue community-wide gifts.</p>
+  <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+   <label>Member<select id="cuEventRewardTarget"><option value="">Choose a member…</option>${options}</select></label>
+   <label>Reward type<select id="cuEventRewardKind"><option value="snowflakes">Snowflakes</option><option value="easter_eggs">Easter eggs</option><option value="halloween_candy">Halloween candy</option></select></label>
+   <label>Amount<input id="cuEventRewardAmount" type="number" min="1" max="100000" step="1" placeholder="e.g. 100"></label>
+   <label>Event / reason note<input id="cuEventRewardNote" maxlength="300" placeholder="Event name or reason"></label>
+  </div>
+  <div class="admin-actions" style="margin-top:10px"><button id="cuEventRewardSubmit" type="button" onclick="adminSaveContentEventReward()">Award reward</button></div>
+  <div id="cuEventRewardStatus" class="admin-meta" role="status" aria-live="polite" style="margin-top:8px"></div>
+ </section>`;
+}
+
+async function adminSaveContentEventReward(){
+ const target=$('cuEventRewardTarget')?.value||'',kind=$('cuEventRewardKind')?.value||'',amount=Number($('cuEventRewardAmount')?.value),note=$('cuEventRewardNote')?.value?.trim()||'',status=$('cuEventRewardStatus'),button=$('cuEventRewardSubmit');
+ if(!target){if(status)status.textContent='Choose a member first.';return}
+ if(!Number.isInteger(amount)||amount<1||amount>100000){if(status)status.textContent='Enter a whole number from 1 to 100,000.';return}
+ const label=kind==='snowflakes'?'Snowflakes':kind==='easter_eggs'?'Easter eggs':kind==='halloween_candy'?'Halloween candy':'';
+ if(!label){if(status)status.textContent='Choose a valid reward type.';return}
+ const memberLabel=$('cuEventRewardTarget')?.selectedOptions?.[0]?.textContent||'this member';
+ if(!confirm(`Award ${amount.toLocaleString()} ${label} to ${memberLabel}? This adds to the member’s existing balance.`))return;
+ if(button){button.disabled=true;button.textContent='Awarding…'}if(status)status.textContent='Recording event reward…';
+ try{
+  let data,error;
+  if(kind==='snowflakes')({data,error}=await db.rpc('circleup_admin_adjust_snowflakes',{p_target_user_id:target,p_amount:amount,p_action:'gift',p_note:note||null}));
+  else if(kind==='easter_eggs')({data,error}=await db.rpc('circleup_admin_gift_easter_eggs',{p_target_user_id:target,p_amount:amount,p_note:note||null}));
+  else ({data,error}=await db.rpc('circleup_admin_gift_halloween_candy',{p_target_user_id:target,p_amount:amount,p_note:note||null}));
+  if(error)throw error;
+  if(!data?.success)throw new Error('The reward was not confirmed by CircleUp.');
+  const balance=kind==='snowflakes'?data.snowflakes:kind==='easter_eggs'?data.eggs:data.candy;
+  if(status)status.textContent=`Award recorded: ${amount.toLocaleString()} ${label} added. New balance: ${Number(balance||0).toLocaleString()}.`;
+  $('cuEventRewardAmount').value='';$('cuEventRewardNote').value='';
+ }catch(error){if(status)status.textContent='Could not award reward: '+(error?.message||'Please try again.')}
+ finally{if(button){button.disabled=false;button.textContent='Award reward'}}
+}
